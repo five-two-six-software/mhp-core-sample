@@ -1,0 +1,95 @@
+{
+  "release_id": "fyi-demo-2027.01",
+  "approved_by": "rules-reviewer@example.org",
+  "approved_at": "2027-01-15T18:00:00Z",
+  "rules": [
+    {
+      "id": "RULE-FYI-AGE",
+      "version": 1,
+      "level": "federal",
+      "authority": "Illustrative only. Not actual FYI program rules.",
+      "jurisdiction": "*",
+      "pathway": "fyi_voucher",
+      "precedence": 10,
+      "effective_from": "2026-01-01",
+      "when": [{ "fact": "age_band", "op": "in", "value": ["18-20", "21"] }],
+      "asserts": ["age_in_range"],
+      "tasks_when_not_met": [
+        { "code": "PREPARE-EARLY", "title": "You can start getting ready now. This pathway opens at 18." }
+      ],
+      "explanation": "This pathway is for youth aged 18 to 21.",
+      "unknown_guidance": "Tell us your age range so we can check this step."
+    },
+    {
+      "id": "RULE-FYI-EXIT",
+      "version": 1,
+      "level": "federal",
+      "authority": "Illustrative only. Not actual FYI program rules.",
+      "jurisdiction": "*",
+      "pathway": "fyi_voucher",
+      "precedence": 10,
+      "effective_from": "2026-01-01",
+      "when": [{ "fact": "days_until_leaving_care", "op": "lte", "value": 90 }],
+      "asserts": ["exit_window_open"],
+      "tasks_when_not_met": [
+        { "code": "CHECK-EXIT-DATE", "title": "We'll remind you 90 days before you leave care." }
+      ],
+      "explanation": "You can apply within 90 days of leaving care.",
+      "unknown_guidance": "Check your expected exit date with your social worker."
+    },
+    {
+      "id": "RULE-FYI-ID",
+      "version": 2,
+      "level": "state",
+      "authority": "Illustrative only. Not actual FYI program rules.",
+      "jurisdiction": "*",
+      "pathway": "fyi_voucher",
+      "precedence": 10,
+      "effective_from": "2026-06-01",
+      "when": [
+        { "fact": "doc.birth_certificate", "op": "eq", "value": "active", "require_verified": true },
+        { "fact": "doc.state_id", "op": "eq", "value": "active" }
+      ],
+      "asserts": ["identity_documents_ready"],
+      "tasks_when_not_met": [
+        { "code": "UPLOAD-ID-DOCS", "title": "Add your birth certificate and state ID to your document vault." }
+      ],
+      "explanation": "Housing authorities ask for a birth certificate and a photo ID.",
+      "unknown_guidance": "Ask a Fostering Promise staff member to verify your birth certificate."
+    },
+    {
+      "id": "RULE-FYI-REFERRAL",
+      "version": 1,
+      "level": "state",
+      "authority": "Illustrative only. Not actual FYI program rules.",
+      "jurisdiction": "*",
+      "pathway": "fyi_voucher",
+      "precedence": 10,
+      "effective_from": "2026-01-01",
+      "when": [{ "fact": "has_referral_contact", "op": "is_true" }],
+      "asserts": ["referral_contact_identified"],
+      "tasks_when_not_met": [
+        { "code": "FIND-REFERRAL-CONTACT", "title": "Find the person who can refer you for a voucher.", "assignee": "supporter" }
+      ],
+      "explanation": "A child welfare agency contact has to make the referral.",
+      "unknown_guidance": "Tell us whether you know who will refer you."
+    },
+    {
+      "id": "RULE-SCC-REFERRAL",
+      "version": 1,
+      "level": "county",
+      "authority": "Illustrative only. Not an actual Santa Clara County rule.",
+      "jurisdiction": "santa_clara",
+      "pathway": "fyi_voucher",
+      "precedence": 20,
+      "effective_from": "2026-01-01",
+      "when": [{ "fact": "referral_contact_type", "op": "neq", "value": "county_ilp_worker" }],
+      "denies": ["referral_contact_identified"],
+      "tasks_when_met": [
+        { "code": "ASK-ILP-WORKER", "title": "In Santa Clara, ask your county ILP worker to make the referral." }
+      ],
+      "explanation": "In this example, Santa Clara referrals come from the county ILP worker.",
+      "unknown_guidance": "Tell us who your referral contact works for."
+    }
+  ]
+}

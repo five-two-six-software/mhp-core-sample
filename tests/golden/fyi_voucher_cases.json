@@ -1,0 +1,76 @@
+{
+  "about": "Golden cases for the fyi-demo release. Every case must pass before a release can be published. Each case starts from base_facts, drops the keys in 'without', then adds 'with'. Fact defaults: source youth, observed 2027-02-01, not verified.",
+  "as_of": "2027-03-01T12:00:00Z",
+  "base_facts": [
+    { "key": "age_band", "value": "18-20" },
+    { "key": "days_until_leaving_care", "value": 60 },
+    { "key": "doc.birth_certificate", "value": "active", "source": "document", "verified": true },
+    { "key": "doc.state_id", "value": "active", "source": "document" },
+    { "key": "has_referral_contact", "value": true }
+  ],
+  "cases": [
+    { "name": "sf_everything_in_place", "jurisdiction": "san_francisco",
+      "expect": { "readiness": "ready", "tasks": [] } },
+
+    { "name": "sf_age_missing_is_unknown_not_no", "jurisdiction": "san_francisco",
+      "without": ["age_band"],
+      "expect": { "readiness": "unknown", "labels": { "age_in_range": "unknown" }, "tasks": ["CONFIRM-RULE-FYI-AGE"] } },
+
+    { "name": "sf_too_young", "jurisdiction": "san_francisco",
+      "without": ["age_band"], "with": [{ "key": "age_band", "value": "16-17" }],
+      "expect": { "readiness": "not_yet", "tasks": ["PREPARE-EARLY"] } },
+
+    { "name": "sf_birth_certificate_not_verified", "jurisdiction": "san_francisco",
+      "without": ["doc.birth_certificate"],
+      "with": [{ "key": "doc.birth_certificate", "value": "active", "source": "document" }],
+      "expect": { "readiness": "unknown", "labels": { "identity_documents_ready": "unknown" }, "tasks": ["CONFIRM-RULE-FYI-ID"] } },
+
+    { "name": "sf_exit_boundary_90_days_is_in", "jurisdiction": "san_francisco",
+      "without": ["days_until_leaving_care"], "with": [{ "key": "days_until_leaving_care", "value": 90 }],
+      "expect": { "readiness": "ready", "tasks": [] } },
+
+    { "name": "sf_exit_boundary_91_days_is_out", "jurisdiction": "san_francisco",
+      "without": ["days_until_leaving_care"], "with": [{ "key": "days_until_leaving_care", "value": 91 }],
+      "expect": { "readiness": "not_yet", "tasks": ["CHECK-EXIT-DATE"] } },
+
+    { "name": "sf_exit_days_wrong_type_is_unknown", "jurisdiction": "san_francisco",
+      "without": ["days_until_leaving_care"], "with": [{ "key": "days_until_leaving_care", "value": "soon" }],
+      "expect": { "readiness": "unknown", "tasks": ["CONFIRM-RULE-FYI-EXIT"] } },
+
+    { "name": "sf_referral_answer_missing", "jurisdiction": "san_francisco",
+      "without": ["has_referral_contact"],
+      "expect": { "readiness": "unknown", "tasks": ["CONFIRM-RULE-FYI-REFERRAL"] } },
+
+    { "name": "scc_county_rule_overrides_state_rule", "jurisdiction": "santa_clara",
+      "with": [{ "key": "referral_contact_type", "value": "foster_family_agency" }],
+      "expect": { "readiness": "not_yet", "labels": { "referral_contact_identified": "no" }, "tasks": ["ASK-ILP-WORKER"] } },
+
+    { "name": "scc_ilp_worker_contact_is_ready", "jurisdiction": "santa_clara",
+      "with": [{ "key": "referral_contact_type", "value": "county_ilp_worker" }],
+      "expect": { "readiness": "ready", "tasks": [] } },
+
+    { "name": "scc_unknown_county_rule_is_not_overridden_by_state_rule", "jurisdiction": "santa_clara",
+      "expect": { "readiness": "unknown", "labels": { "referral_contact_identified": "unknown" }, "tasks": ["CONFIRM-RULE-SCC-REFERRAL"] } },
+
+    { "name": "sf_county_rule_does_not_apply", "jurisdiction": "san_francisco",
+      "with": [{ "key": "referral_contact_type", "value": "foster_family_agency" }],
+      "expect": { "readiness": "ready", "tasks": [] } },
+
+    { "name": "sf_sources_disagree_on_age", "jurisdiction": "san_francisco",
+      "with": [{ "key": "age_band", "value": "16-17", "source": "staff" }],
+      "expect": { "readiness": "unknown", "labels": { "age_in_range": "unknown" }, "tasks": ["CONFIRM-RULE-FYI-AGE"] } },
+
+    { "name": "sf_youth_correction_supersedes_earlier_answer", "jurisdiction": "san_francisco",
+      "without": ["age_band"],
+      "with": [
+        { "key": "age_band", "value": "16-17", "observed_at": "2027-01-10T00:00:00Z" },
+        { "key": "age_band", "value": "18-20", "observed_at": "2027-02-20T00:00:00Z" }
+      ],
+      "expect": { "readiness": "ready", "tasks": [] } },
+
+    { "name": "sf_expired_state_id_is_stale", "jurisdiction": "san_francisco",
+      "without": ["doc.state_id"],
+      "with": [{ "key": "doc.state_id", "value": "active", "source": "document", "valid_until": "2027-02-15T00:00:00Z" }],
+      "expect": { "readiness": "unknown", "tasks": ["CONFIRM-RULE-FYI-ID"] } }
+  ]
+}

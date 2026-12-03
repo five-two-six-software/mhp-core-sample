@@ -1,0 +1,21 @@
+[project]
+name = "mhp-core-sample"
+version = "0.1.0"
+description = "Domain modeling and testing sample for My Housing Platform: rules, readiness, outbox and sharing."
+requires-python = ">=3.12"
+dependencies = ["pydantic>=2.9,<3"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "tests"]
+testpaths = ["tests"]
+addopts = "-q"
