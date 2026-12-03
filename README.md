@@ -1,4 +1,4 @@
-# MHP core domain sample
+# MHP Core Domain Sample
 
 Prepared by Five Two Six Software for the My Housing Platform bid, December 2026.
 
