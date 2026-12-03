@@ -18,7 +18,7 @@ no services to start.
 The rules in `rules/fyi_voucher.release.json` are illustrative. They are
 shaped like FYI voucher rules but are **not** real program rules.
 
-## Run it
+## Run It
 
 Requires Python 3.12 or later.
 
@@ -29,7 +29,7 @@ python -m venv .venv
 .venv/bin/python -m mhp_core.demo         # a short walkthrough of the loop
 ```
 
-## How the domain is modeled
+## How the Domain Is Modeled
 
 ```
  Facts ──> Rules evaluator ──> Assessment ──> Pathway state ──> Readiness
@@ -68,7 +68,7 @@ again. Readiness that no longer holds is withdrawn by a new event. Tasks the
 rules stop asking for are marked resolved, pointing to the event that resolved
 them. The database refuses updates and deletes on facts, events and audit rows.
 
-## How it is tested
+## How It Is Tested
 
 - **Golden cases** (`tests/golden/fyi_voucher_cases.json`) are the release
   gate. They cover boundaries (90 days in, 91 out), effective dates,
@@ -86,7 +86,7 @@ them. The database refuses updates and deletes on facts, events and audit rows.
   missing facts as false failed 10 tests, and removing the field group check
   failed 17.
 
-## Production differences
+## Production Differences
 
 | This sample | In MHP |
 |---|---|
